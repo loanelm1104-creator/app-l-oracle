@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Oracle - IA ou Humain ?</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .logo-inner {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #00d2ff 0%, #3a7bd5 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(58, 123, 213, 0.7);
+            animation: pulse 2s infinite alternate;
+        }
+        
+        .logo-core {
+            width: 60%;
+            height: 60%;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-center {
+            width: 30%;
+            height: 30%;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255,255,255,0.8);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .instructions {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin: 10px;
+            background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .category-btn {
+            background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+            width: 160px;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            margin: 10px;
+            font-size: 1.1em;
+        }
+        
+        .category-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .category-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .text-content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .options {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .ia-btn {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+        
+        .human-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .result {
+            text-align: center;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .correct {
+            background-color: rgba(223, 240, 216, 0.2);
+            color: #d4edda;
+        }
+        
+        .incorrect {
+            background-color: rgba(242, 222, 222, 0.2);
+            color: #f8d7da;
+        }
+        
+        .explanation {
+            margin-top: 10px;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 20px 0;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+            text-align: center;
+            line-height: 20px;
+            color: white;
+            transition: width 0.5s;
+        }
+        
+        .final-results {
+            text-align: center;
+        }
+        
+        .category-result {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(58, 123, 213, 0.7); }
+            100% { transform: scale(1.05); box-shadow: 0 0 30px rgba(58, 123, 213, 0.9); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 600px) {
+            .category-btn {
+                width: 130px;
+                height: 130px;
+                font-size: 1em;
+            }
+            
+            .category-icon {
+                font-size: 30px;
+            }
+            
+            .text-content {
+                font-size: 1em;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="confetti-container" class="confetti-container"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-inner">
+                    <div class="logo-core">
+                        <div class="logo-center"></div>
+                    </div>
+                </div>
+            </div>
+            <h1>L'ORACLE</h1>
+            <p class="subtitle">Saurez-vous distinguer le vrai du faux ?</p>
+        </header>
+
+        <div class="instructions">
+            <h2>Comment jouer</h2>
+            <p>Choisissez une catégorie et essayez de deviner si le texte a été créé par une IA ou par un humain.</p>
+            <p>À la fin du quiz, vous découvrirez votre score et recevrez des explications pour améliorer votre discernement.</p>
+        </div>
+
+        <!-- Écran de sélection des catégories -->
+        <div id="category-screen" class="screen active">
+            <h2>Choisissez une catégorie :</h2>
+            <div class="category-grid">
+                <button class="btn category-btn" data-category="nature">
+                    <div class="category-icon">🌿</div>
+                    Nature
+                </button>
+                <button class="btn category-btn" data-category="animaux">
+                    <div class="category-icon">🐾</div>
+                    Animaux
+                </button>
+                <button class="btn category-btn" data-category="metiers">
+                    <div class="category-icon">💼</div>
+                    Métiers
+                </button>
+                <button class="btn category-btn" data-category="histoire">
+                    <div class="category-icon">🏛️</div>
+                    Histoire
+                </button>
+            </div>
+        </div>
+
+        <!-- Écran du jeu -->
+        <div id="game-screen" class="screen">
+            <button id="back-btn" class="btn">← Retour</button>
+            
+            <div class="score-display">
+                <div>Score: <span id="score-value">0</span>/5</div>
+                <div class="progress-container">
+                    <div id="progress-bar" class="progress-bar" style="width: 0%">0%</div>
+                </div>
+            </div>
+
+            <h2 id="category-title">Catégorie: Nature</h2>
+            
+            <div class="text-content">
+                <div id="content-text"></div>
+            </div>
+
+            <div class="options">
+                <button id="ia-btn" class="btn ia-btn">Créé par une IA</button>
+                <button id="human-btn" class="btn human-btn">Créé par un humain</button>
+            </div>
+
+            <div id="result" class="result">
+                <div id="result-message"></div>
+                <div id="explanation" class="explanation"></div>
+            </div>
+
+            <button id="next-btn" class="btn">Question suivante</button>
+        </div>
+
+        <!-- Écran des résultats -->
+        <div id="results-screen" class="screen">
+            <h2>Résultats finaux</h2>
+            <div class="final-score">
+                <h3>Votre score: <span id="final-score-value">0</span>/5</h3>
+                <p id="score-message"></p>
+            </div>
+            <div id="category-results" class="final-results"></div>
+            <button id="restart-btn" class="btn">Recommencer</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Application créée pour sensibiliser aux dangers des contenus générés par IA</p>
+        <p>© 2023 L'Oracle - Tous droits réservés</p>
+    </footer>
+
+    <script>
+        // Base de données de textes (IA vs Humain) organisée par catégorie
+        const contentDatabase = {
+            nature: [
+                // IA
+                {
+                    content: "Les arbres se dressaient majestueusement, leurs feuilles vibrant d'une chlorophylle intense sous les rayons solaires, chaque molécule participant à une symphonie photosynthétique parfaitement orchestrée par la nature.",
+                    source: "IA",
+                    explanation: "Langage trop technique et poétique à la fois, avec des métaphores exagérées."
+                },
+                {
+                    content: "La rivière serpentait à travers le paysage comme un ruban d'argent liquide, son cours parfaitement laminé par les lois de la physique des fluides, créant des tourbillons d'une complexité mathématique sublime.",
+                    source: "IA",
+                    explanation: "Description trop précise et idéalisée, manquant d'observations concrètes."
+                },
+                {
+                    content: "Les montagnes s'élevaient vers le ciel dans une démonstration géologique d'une précision millimétrique, leurs strates racontant une histoire sédimentaire d'une régularité presque algorithmique.",
+                    source: "IA",
+                    explanation: "Langage excessivement technique pour décrire un paysage naturel."
+                },
+                // Humain
+                {
+                    content: "Je me suis assis au bord de la rivière, sentant l'humidité de la mousse sous mes doigts. Un martin-pêcheur a plongé brusquement, ressortant avec un petit poisson argenté dans le bec.",
+                    source: "Humain",
+                    explanation: "Description sensorielle concrète avec des détails réalistes."
+                },
+                {
+                    content: "Ce matin, la forêt était silencieuse, comme recouverte d'une couverture de brume. Seul le craquement occasionnel d'une branche sous le poids de la gelée rompait le silence.",
+                    source: "Humain",
+                    explanation: "Observation personnelle avec des détails sensoriels authentiques."
+                },
+                {
+                    content: "Le sentier forestier était boueux après la pluie de la nuit dernière. Mes bottes s'enfonçaient dans la terre molle, laissant des empreintes profondes derrière moi.",
+                    source: "Humain",
+                    explanation: "Expérience personnelle avec des détails sensoriels concrets."
+                },
+                {
+                    content: "J'ai observé le coucher de soleil depuis la colline. Les couleurs étaient si vives qu'elles semblaient irréelles - des oranges, des roses et des pourpres qui se fondaient parfaitement dans le ciel nocturne.",
+                    source: "Humain",
+                    explanation: "Description personnelle et émotive d'une expérience vécue."
+                }
+            ],
+            animaux: [
+                // IA
+                {
+                    content: "Les félins domestiques, communément appelés chats, présentent des comportements territoriaux marqués par des phéromones spécifiques. Leur ronronnement, d'une fréquence moyenne de 25 hertz, possède des propriétés thérapeutiques démontrées pour l'homo sapiens.",
+                    source: "IA",
+                    explanation: "Langage trop technique avec des généralisations peu naturelles."
+                },
+                {
+                    content: "Les canidés, en particulier Canis lupus familiaris, présentent une remarquable capacité d'apprentissage par conditionnement opérant, avec des taux de réussite atteignant 92,7% dans des conditions de laboratoire contrôlées.",
+                    source: "IA",
+                    explanation: "Terminologie scientifique excessive pour décrire des animaux domestiques."
+                },
+                {
+                    content: "Les oiseaux chanteurs de la famille des Fringillidae modulent leurs vocalisations selon des patterns métriques prévisibles, créant des mélodies qui suivent des structures mathématiques sous-jacentes.",
+                    source: "IA",
+                    explanation: "Langage excessivement technique et formel pour décrire le chant des oiseaux."
+                },
+                // Humain
+                {
+                    content: "Mon chat, Grisouille, adore dormir sur mon ordinateur portable. Dès que je m'absente deux minutes, il s'installe et fait mine de ne pas comprendre quand je veux le déloger.",
+                    source: "Humain",
+                    explanation: "Anecdote personnelle avec des détails spécifiques et un ton naturel."
+                },
+                {
+                    content: "Le chien de mon voisin aboie chaque fois que quelqu'un passe devant la maison. Pourtant, il reconnaît les habitants du quartier et reste silencieux pour eux.",
+                    source: "Humain",
+                    explanation: "Observation réaliste du comportement animal avec une nuance personnelle."
+                },
+                {
+                    content: "J'ai nourri les canards au parc aujourd'hui. Le plus petit se faisait toujours voler son pain par les plus gros, alors j'ai dû lui jeter des morceaux en cachette.",
+                    source: "Humain",
+                    explanation: "Récit personnel avec une dimension émotionnelle et des détails concrets."
+                },
+                {
+                    content: "Mon hamster tourne dans sa roue toutes les nuits exactement à 22h. C'est devenu un bruit si familier que je m'endors souvent avec ce grincement rhythmique.",
+                    source: "Humain",
+                    explanation: "Observation personnelle et anecdotique du comportement animal."
+                }
+            ],
+            metiers: [
+                // IA
+                {
+                    content: "En tant que professionnel de santé, l'optimisation des parcours de soins est au cœur de ma pratique quotidienne. J'implémente des protocoles evidence-based tout en maintenant une approche patient-centered pour maximiser les outcomes cliniques.",
+                    source: "IA",
+                    explanation: "Jargon professionnel excessif et artificiel, avec des anglicismes peu naturels."
+                },
+                {
+                    content: "La synergie cross-fonctionnelle entre les départements R&D et marketing facilite l'alignement stratégique des initiatives innovation-centric, optimisant ainsi le time-to-market des solutions disruptives.",
+                    source: "IA",
+                    explanation: "Langage corporate exagéré avec une accumulation de termes à la mode."
+                },
+                {
+                    content: "L'implémentation de méthodologies agile dans les workflows organisationnels permet une optimisation des processus décisionnels et une maximisation de la valeur délivrée aux stakeholders.",
+                    source: "IA",
+                    explanation: "Phrase alambiquée avec un jargon business excessif."
+                },
+                // Humain
+                {
+                    content: "Mon premier jour comme serveur a été catastrophique. J'ai renversé un verre de vin, mélangé deux commandes et oublié des entrées. Le chef m'a juste dit : 'On apprend en faisant des erreurs.'",
+                    source: "Humain",
+                    explanation: "Récit personnel avec des détails concrets et une leçon humaine."
+                },
+                {
+                    content: "Aujourd'hui, j'ai aidé une personne âgée à remplir sa déclaration d'impôts. Elle m'a offert des biscuits maison en remerciement. Ces moments rendent mon travail valorisant.",
+                    source: "Humain",
+                    explanation: "Expérience personnelle authentique avec une dimension émotionnelle."
+                },
+                {
+                    content: "J'ai passé l'après-midi à réparer la fuite sous l'évier de Mme Dubois. Elle m'a raconté des histoires sur son mari disparu pendant que je travaillais. C'était touchant.",
+                    source: "Humain",
+                    explanation: "Récit personnel avec une dimension humaine et émotionnelle."
+                },
+                {
+                    content: "Enseigner à des enfants dyslexiques demande une patience infinie, mais quand j'en vois un déchiffrer enfin une phrase complète, toute la fatigue s'envole.",
+                    source: "Humain",
+                    explanation: "Témoignage personnel avec une dimension émotionnelle authentique."
+                }
+            ],
+            histoire: [
+                // IA
+                {
+                    content: "La Révolution française de 1789-1799 constitue un pivot paradigmatique dans l'historiographie occidentale. Les acteurs socio-politiques, mus par des déterminants économiques multifactoriels, ont opéré une reconfiguration complète des structures de pouvoir.",
+                    source: "IA",
+                    explanation: "Langage académique excessif avec accumulation de termes techniques."
+                },
+                {
+                    content: "Le siècle des Lumières a engendré une transformation épistémologique radicale, avec une transition depuis des paradigmes théocentriques vers des frameworks anthropocentriques, facilitant l'émergence de la modernité politique.",
+                    source: "IA",
+                    explanation: "Phrase complexe et alambiquée avec un vocabulaire trop technique pour un texte général."
+                },
+                {
+                    content: "La Pax Romana a institutionnalisé un cadre de gouvernance impériale centralisée, permettant une harmonisation normative et une intégration socio-économique sans précédent à l'échelle méditerranéenne.",
+                    source: "IA",
+                    explanation: "Langage excessivement académique et formel, manquant de naturel."
+                },
+                // Humain
+                {
+                    content: "Mon arrière-grand-père racontait comment, enfant pendant la Grande Guerre, il devait cacher les œufs de la ferme aux soldats allemands. Il se souvenait surtout de la faim qui tiraillait son ventre.",
+                    source: "Humain",
+                    explanation: "Témoignage personnel avec des détails sensoriels et émotionnels authentiques."
+                },
+                {
+                    content: "Quand j'étais enfant, ma grand-mère me racontait comment les femmes devaient travailler dans les usines pendant la guerre, faisant fonctionner le pays en l'absence des hommes partis au front.",
+                    source: "Humain",
+                    explanation: "Histoire transmise oralement avec une perspective personnelle."
+                },
+                {
+                    content: "J'ai visité le château de Versailles la semaine dernière. En regardant la chambre du roi, j'ai essayé d'imaginer Louis XIV se réveillant dans ce lit immense, entouré de courtisans.",
+                    source: "Humain",
+                    explanation: "Expérience personnelle avec une tentative d'empathie historique."
+                },
+                {
+                    content: "Mon manuel d'histoire de CM2 avait une photo du général de Gaulle avec une mèche de cheveux toujours rebelle. Cette image me fait encore sourire aujourd'hui.",
+                    source: "Humain",
+                    explanation: "Souvenir personnel avec un détail spécifique et émotionnel."
+                }
+            ]
+        };
+
+        // Variables du jeu
+        let currentCategory = null;
+        let currentContent = null;
+        let score = 0;
+        let questionsAnswered = 0;
+        let totalQuestions = 5; // 5 questions par catégorie
+        let usedIndices = [];
+
+        // Éléments du DOM
+        const categoryScreen = document.getElementById('category-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const categoryTitle = document.getElementById('category-title');
+        const contentText = document.getElementById('content-text');
+        const iaBtn = document.getElementById('ia-btn');
+        const humanBtn = document.getElementById('human-btn');
+        const result = document.getElementById('result');
+        const resultMessage = document.getElementById('result-message');
+        const explanation = document.getElementById('explanation');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreValue = document.getElementById('score-value');
+        const progressBar = document.getElementById('progress-bar');
+        const finalScoreValue = document.getElementById('final-score-value');
+        const scoreMessage = document.getElementById('score-message');
+        const categoryResults = document.getElementById('category-results');
+        const restartBtn = document.getElementById('restart-btn');
+        const backBtn = document.getElementById('back-btn');
+        const confettiContainer = document.getElementById('confetti-container');
+
+        // Événements
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                selectCategory(this.dataset.category);
+            });
+        });
+
+        iaBtn.addEventListener('click', () => checkAnswer('IA'));
+        humanBtn.addEventListener('click', () => checkAnswer('Humain'));
+        nextBtn.addEventListener('click', loadContent);
+        restartBtn.addEventListener('click', restartGame);
+        backBtn.addEventListener('click', backToCategories);
+
+        // Fonctions
+        function selectCategory(category) {
+            currentCategory = category;
+            categoryScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            
+            // Réinitialiser pour la nouvelle catégorie
+            score = 0;
+            questionsAnswered = 0;
+            usedIndices = [];
+            
+            // Mettre à jour l'affichage
+            categoryTitle.textContent = `Catégorie: ${capitalizeFirstLetter(currentCategory)}`;
+            updateScoreDisplay();
+            
+            loadContent();
+        }
+
+        function loadContent() {
+            // Réinitialiser l'affichage
+            result.style.display = 'none';
+            nextBtn.style.display = 'none';
+            iaBtn.disabled = false;
+            humanBtn.disabled = false;
+
+            // Si on a répondu à 5 questions, afficher les résultats
+            if (questionsAnswered >= totalQuestions) {
+                showResults();
+                return;
+            }
+
+            // Trouver un index non utilisé
+            let randomIndex;
+            const categoryContents = contentDatabase[currentCategory];
+            
+            do {
+                randomIndex = Math.floor(Math.random() * categoryContents.length);
+                
+                // Si tous les indices ont été utilisés, réinitialiser
+                if (usedIndices.length >= categoryContents.length) {
+                    usedIndices = [];
+                }
+            } while (usedIndices.includes(randomIndex));
+            
+            usedIndices.push(randomIndex);
+            currentContent = categoryContents[randomIndex];
+
+            // Afficher le contenu
+            contentText.textContent = currentContent.content;
+        }
+
+        function checkAnswer(userGuess) {
+            questionsAnswered++;
+            iaBtn.disabled = true;
+            humanBtn.disabled = true;
+            nextBtn.style.display = 'block';
+
+            if (userGuess === currentContent.source) {
+                // Bonne réponse
+                score++;
+                result.className = 'result correct';
+                resultMessage.textContent = 'Correct !';
+            } else {
+                // Mauvaise réponse
+                result.className = 'result incorrect';
+                resultMessage.textContent = 'Incorrect !';
+            }
+
+            explanation.textContent = currentContent.explanation;
+            result.style.display = 'block';
+            
+            // Mettre à jour l'affichage du score
+            updateScoreDisplay();
+        }
+
+        function updateScoreDisplay() {
+            scoreValue.textContent = score;
+            const percentage = (score / totalQuestions) * 100;
+            progressBar.style.width = `${percentage}%`;
+            progressBar.textContent = `${percentage.toFixed(0)}%`;
+        }
+
+        function showResults() {
+            // Afficher l'écran des résultats
+            gameScreen.classList.remove('active');
+            resultsScreen.classList.add('active');
+            
+            finalScoreValue.textContent = score;
+            
+            // Message personnalisé selon le score
+            if (score >= 4) {
+                scoreMessage.textContent = "Félicitations ! Vous êtes excellent pour détecter les textes générés par IA.";
+            } else if (score >= 3) {
+                scoreMessage.textContent = "Bon score ! Continuez à vous exercer pour améliorer votre discernement.";
+            } else {
+                scoreMessage.textContent = "Continuez à vous exercer ! Vous développerez votre sens critique avec le temps.";
+            }
+            
+            // Afficher les résultats
+            categoryResults.innerHTML = `
+                <div class="category-result">
+                    <h3>${capitalizeFirstLetter(currentCategory)}: ${score}/${totalQuestions}</h3>
+                    <div class="progress-container">
+                        <div class="progress-bar" style="width: ${(score / totalQuestions) * 100}%">${(score / totalQuestions) * 100}%</div>
+                    </div>
+                </div>
+            `;
+            
+            // Lancer les confettis si score ≥ 4/5
+            if (score >= 4) {
+                launchConfetti();
+            }
+        }
+
+        function launchConfetti() {
+            confettiContainer.style.display = 'block';
+            
+            const confettiSettings = {
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#00d2ff', '#3a7bd5', '#ffffff']
+            };
+            
+            confetti(confettiSettings);
+            
+            setTimeout(() => {
+                confettiContainer.style.display = 'none';
+            }, 3000);
+        }
+
+        function restartGame() {
+            // Réinitialiser le jeu
+            score = 0;
+            questionsAnswered = 0;
+            usedIndices = [];
+            
+            // Retourner à l'écran de sélection
+            resultsScreen.classList.remove('active');
+            categoryScreen.classList.add('active');
+        }
+
+        function backToCategories() {
+            // Retourner à la sélection de catégorie
+            gameScreen.classList.remove('active');
+            categoryScreen.classList.add('active');
+        }
+
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+    </script>
+</body>
+</html>
